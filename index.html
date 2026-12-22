@@ -206,7 +206,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
     <p class="hidden" id="offOk" style="color:var(--good);font-weight:700">✓ Ready to use offline on this phone.</p>
     <button class="primary hidden" id="instBtn" style="width:100%">Install now</button>
   </details>
-  <p class="foot">Zik Preps is an independent study tool. It is not affiliated with, or endorsed by, JAMB.<br>Zik Prep version 2.7</p>
+  <p class="foot">Zik Preps is an independent study tool. It is not affiliated with, or endorsed by, JAMB.<br>Zik Prep version 2.8</p>
 </section>
 
 <section id="subjects" class="hidden"><h2 style="margin-top:16px">Subjects Directory</h2><div id="subList"></div></section>
@@ -282,7 +282,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
     <div class="tiles" id="tSub"></div>
     <div id="chWrap"><div class="step"><i>2</i> Novel chapter</div><select id="pch" aria-label="Novel chapter"></select></div>
     <div class="step"><i>3</i> How much time?</div><div class="chips" id="tTime"></div>
-    <div class="step"><i>4</i> How many questions for each?</div><div id="tNum"></div>
+    <div class="step"><i>4</i> How many questions for each?</div><div id="tNum"></div><div id="novWrap" class="hidden"><label class="l" for="novN">Novel questions added to English</label><select id="novN"><option value="10">10 questions</option><option value="15">15 questions</option></select></div>
     <div class="step"><i>5</i> Your name <span class="req" aria-hidden="true">*</span></div>
     <input id="pname" type="text" maxlength="40" placeholder="Enter your full name" autocomplete="name" aria-label="Your name" aria-required="true">
     <p class="errmsg" id="nameErr" role="alert"></p>
@@ -314,6 +314,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
 <section id="quiz" class="hidden">
   <div class="top"><span id="prog"></span><span class="timer" id="clock"></span></div>
   <div class="bar"><i id="barFill"></i></div>
+  <div class="xtabs hidden" id="pTabs" style="margin-bottom:10px"></div>
   <div class="card pass hidden" id="passBox"></div>
   <div class="card">
     <div class="subj" id="subj"></div><p class="ins hidden" id="ins"></p><p class="stem" id="qtext"></p><div id="opts"></div>
@@ -525,9 +526,10 @@ function drawSubs(){
   $("tSub").innerHTML=SUBS.map(function(x){return '<button class="tile" data-v="'+x[0]+'" aria-pressed="'+(chosen.indexOf(x[0])>=0)+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
   each($("tSub").children,function(b){b.onclick=function(){
     var v=b.dataset.v,i=chosen.indexOf(v);$("pErr").textContent="";
-    if(i>=0)chosen.splice(i,1);else if(chosen.length<4)chosen.push(v);else $("pErr").textContent="You can choose up to 4 subjects. Tap one to remove it first.";
+    if(v==="nov"&&chosen.indexOf("eng")>=0)$("pErr").textContent="The novel is already included with English.";else if(i>=0)chosen.splice(i,1);else if(chosen.length<4)chosen.push(v);else $("pErr").textContent="You can choose up to 4 subjects. Tap one to remove it first.";
+    if(chosen.indexOf("eng")>=0&&chosen.indexOf("nov")>=0)chosen.splice(chosen.indexOf("nov"),1);
     drawSubs()}});
-  $("chWrap").classList.toggle("hidden",chosen.indexOf("nov")<0);
+  var eng=chosen.indexOf("eng")>=0;$("chWrap").classList.toggle("hidden",!eng&&chosen.indexOf("nov")<0);$("novWrap").classList.toggle("hidden",!eng);
   $("tNum").innerHTML=chosen.map(function(v){return '<label class="l">'+subName(v)+'</label><select data-v="'+v+'" aria-label="Questions for '+subName(v)+'">'+[10,20,30,40,50,60].map(function(n){return '<option value="'+n+'"'+((num[v]||20)===n?' selected':'')+'>'+n+' questions</option>'}).join("")+'</select>'}).join("");
   each($("tNum").querySelectorAll("select"),function(e){e.onchange=function(){num[e.dataset.v]=+e.value}});
 }
@@ -535,17 +537,20 @@ drawSubs();
 on("pgo",function(){
   $("pErr").textContent="";
   if(!chosen.length){$("pErr").textContent="Choose at least one subject.";return}
-  var ch=+$("pch").value,picked=[],missing=[],left=5;
+  var ch=+$("pch").value,picked=[],missing=[],left=5,parts=[];
   chosen.forEach(function(v){
     var pool=v==="eng"?PRACTICE.filter(function(q){return q.k==="e"}):v==="nov"?PRACTICE.filter(function(q){return q.k==="n"&&(!ch||q.c===ch)}):((window.EXTRA||{})[v]||[]);
     var want=num[v]||20;if(!FULL){want=Math.min(want,left)}
     if(!pool.length){missing.push(subName(v));return}
-    var got=groupShuffle(shuffle(pool.slice()).slice(0,want));left-=got.length;picked=picked.concat(got);
+    var got=shuffle(pool.slice()).slice(0,want);
+    if(v==="eng"){var nv=PRACTICE.filter(function(q){return q.k==="n"&&(!ch||q.c===ch)}),m=+$("novN").value;if(!FULL)m=Math.min(m,Math.max(0,left-got.length));got=got.concat(shuffle(nv).slice(0,m))}
+    got=groupShuffle(got);left-=got.length;
+    if(got.length){parts.push({n:subName(v),a:picked.length,b:picked.length+got.length,cur:picked.length});picked=picked.concat(got)}
   });
   if(missing.length){$("pErr").textContent=FULL?"No questions yet for: "+missing.join(", ")+". Change the subject or chapter.":"Enter your access code to practise: "+missing.join(", ")+".";return}
   var name=$("pname").value.trim();
   if(!name){$("pname").classList.add("err");$("nameErr").textContent="Please enter your name before you start. It is required.";$("pname").focus();return}
-  begin(name,{title:"Practice · "+chosen.map(subName).join(", ")+(FULL?"":" (free preview)"),qs:picked,secs:sel.mins*60,practice:true,preview:!FULL});
+  begin(name,{title:"Practice · "+chosen.map(subName).join(", ")+(FULL?"":" (free preview)"),qs:picked,parts:parts,secs:sel.mins*60,practice:true,preview:!FULL});
 });
 $("pname").oninput=function(){$("pname").classList.remove("err");$("nameErr").textContent=""};
 
@@ -852,6 +857,18 @@ each($("keys").children,function(b){b.onclick=function(){
 on("calcBtn",function(){$("calc").classList.remove("hidden")});
 
 var fmt0=fmt;fmt=function(x){return x<3600?fmt0(x):Math.floor(x/3600)+":"+fmt0(x%3600).padStart(5,"0")};
+
+/* subject sections in practice, like the simulator */
+var draw0=draw;draw=function(){
+  draw0();var P=sess&&sess.parts,T=$("pTabs");T.classList.toggle("hidden",!P);if(!P)return;
+  var k=0;P.forEach(function(x,i){if(cur>=x.a&&cur<x.b)k=i});var S=P[k];S.cur=cur;
+  T.innerHTML=P.map(function(x,i){return '<button data-i="'+i+'" aria-pressed="'+(i===k)+'">'+esc(x.n)+'</button>'}).join("");
+  each(T.children,function(b){b.onclick=function(){cur=P[+b.dataset.i].cur;draw()}});
+  $("prog").textContent=S.n+": "+(cur-S.a+1)+" of "+(S.b-S.a);
+  $("barFill").style.width=((cur-S.a+1)/(S.b-S.a)*100)+"%";
+  $("prev").disabled=cur===S.a;$("next").disabled=cur===S.b-1;
+  Array.prototype.forEach.call($("dots").children,function(d,i){d.classList.toggle("hidden",i<S.a||i>=S.b);d.textContent=i-S.a+1});
+};
 
 /* start */
 renderNotes();renderHome();show("home");

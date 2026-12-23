@@ -208,7 +208,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
     <p class="hidden" id="offOk" style="color:var(--good);font-weight:700">✓ Ready to use offline on this phone.</p>
     <button class="primary hidden" id="instBtn" style="width:100%">Install now</button>
   </details>
-  <p class="foot">Zik Preps is an independent study tool. It is not affiliated with, or endorsed by, JAMB.<br>Zik Prep version 2.9</p>
+  <p class="foot">Zik Preps is an independent study tool. It is not affiliated with, or endorsed by, JAMB.<br>Zik Preps version 3.0</p>
 </section>
 
 <section id="subjects" class="hidden"><h2 style="margin-top:16px">Subjects Directory</h2><div id="subList"></div></section>
@@ -281,7 +281,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
   <div class="card">
     <h2>Set up your practice</h2>
     <p class="note hidden" id="pvNote" style="margin-bottom:6px"><b>Free preview:</b> each session has up to 5 questions. Enter your access code on the home page to unlock everything.</p>
-    <div class="step"><i>1</i> Choose up to 4 subjects</div><div class="chips sc" id="sPick"></div><div id="sPanels"></div><div hidden>
+    <div class="step"><i>1</i> Build your mix: pick up to 4 subjects</div><div class="chips sc" id="sPick"></div><div id="sPanels"></div><div hidden>
     
     <div id="chWrap"><div class="step" hidden><i>2</i> Novel chapter</div><select id="pch" aria-label="Novel chapter"></select></div>
     <div class="step" hidden><i>3</i> How much time?</div><div class="chips" id="tTime"></div>
@@ -296,7 +296,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
 
 <section id="weeks" class="hidden">
   <button class="back" data-back>← Back</button>
-  <div class="card"><h2>Weekly JAMB Test</h2><p class="muted" style="margin:0">A new test every Tuesday from 5 January: Use of English (60 questions) and your three subjects (40 each), 2 hours. Each stays open for retakes.</p></div>
+  <div class="card"><h2>Weekly JAMB Test</h2><p class="muted" style="margin:0">A full JAMB-style test every Tuesday from 5 January: Use of English (60 questions, including the novel <i>Wounds to Wings</i>) plus your three subjects (40 each) in 2 hours. Novel chapters: Test 1 (1–2), Test 2 (3–4), Test 3 (5–6), Test 4 (7–8), Test 5 (9–11). Each test stays open for retakes.</p></div>
   <div class="card lock hidden" id="weekLock"><p>Weekly tests are part of full access.</p><button class="primary" id="weekUnlock">Enter code</button></div>
   <div class="review hidden" id="revBanner">REVIEW COPY: all tests are open for checking.</div>
   <div id="weekList"></div>
@@ -654,6 +654,8 @@ function submit(timedOut){
   $("again").classList.toggle("hidden",!sess.practice);$("retry").classList.toggle("hidden",!sess.test||!!sess.dec||!!sess.subject);$("pvCard").classList.toggle("hidden",!sess.preview);
   var msg="Hello, my name is "+student+". I scored "+r+"/"+qs.length+" ("+p+"%) in "+sess.title+(attempt>1?" (attempt "+attempt+")":"")+", time used "+fmt(used)+".";
   $("wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
+  if(sess.parts&&sess.parts.length>1){var J=0,L=sess.parts.map(function(x){var c=0;for(var i=x.a;i<x.b;i++)if(ans[i]===qs[i].a)c++;var m=Math.round(c/(x.b-x.a)*100);J+=m;return x.n+": "+m+"/100"}),max=sess.parts.length*100;
+  $("pct").textContent=J+"/"+max;$("line").textContent=L.join(" · ");$("wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hello, my name is "+student+". I scored "+J+"/"+max+" in "+sess.title+".")}
   $("review").innerHTML=h;show("result");
 }
 on("again",function(){show("practice")});
@@ -825,8 +827,9 @@ function xEnd(){
     r+=sr;total+=S.qs.length;lines.push(S.n+": "+sr+"/"+S.qs.length);
   });
   var pc=Math.round(r/total*100),old=getRes();
+  var J=0;lines=used.map(function(S){var c=S.qs.filter(function(q,i){return S.ans[i]===q.a}).length,m=Math.round(c/S.qs.length*100);J+=m;return S.n+": "+m+"/100"});
   if(old&&!old.done)saveHist(old.rec);
-  setRes({due:Date.now()+WAIT,done:false,score:r+"/"+total,line:lines.join(" · "),html:html,rec:{d:Date.now(),n:myName()||"Scholar",k:"t",ti:"CBT Simulator",r:r,t:total,p:pc,u:Math.min(X.min*60,Math.round((Date.now()-X.end)/1000)+X.min*60),tp:tp}});
+  setRes({due:Date.now()+WAIT,done:false,score:J+"/"+used.length*100,line:lines.join(" · "),html:html,rec:{d:Date.now(),n:myName()||"Scholar",k:"t",ti:"CBT Simulator",r:r,t:total,p:pc,u:Math.min(X.min*60,Math.round((Date.now()-X.end)/1000)+X.min*60),tp:tp}});
   if(window.Notification&&Notification.permission==="default")Notification.requestPermission();
   drawRes();show("cbtDone");
 }
@@ -914,10 +917,10 @@ on("goTrain",function(){info("CBT training centre",{
 var W={Abundant:["more than enough","plentiful","scarce","Food was abundant after harvest."],Benevolent:["kind and generous","charitable","malevolent","A benevolent man paid her fees."],Candid:["honest and direct","frank","evasive","Give me your candid opinion."],Diligent:["careful and hardworking","industrious","lazy","Diligent students revise daily."],Frugal:["careful with money","thrifty","extravagant","He lives a frugal life."],Hostile:["unfriendly","antagonistic","friendly","The crowd became hostile."],Imminent:["about to happen","impending","remote","Rain is imminent."],Lucid:["clear and easy to understand","intelligible","obscure","She gave a lucid explanation."],Meticulous:["very careful about details","thorough","careless","He keeps meticulous records."],Obsolete:["no longer used","outdated","current","The typewriter is nearly obsolete."],Prudent:["wise and careful","judicious","reckless","Saving is prudent."],Reluctant:["unwilling","hesitant","eager","She was reluctant to speak."]};
 on("lcVoc",function(){var o={};Object.keys(W).forEach(function(k){var w=W[k];o[k]="Meaning: "+w[0]+"|Synonym: "+w[1]+"|Antonym: "+w[2]+"|Example: "+w[3]});info("Vocabulary builder",o)});
 var FL=({
-"Maths formulas":"Quadratic: x = [−b ± √(b² − 4ac)] / 2a|AP: Tn = a + (n−1)d; Sn = n/2 [2a + (n−1)d]|GP: Tn = arⁿ⁻¹; Sn = a(rⁿ−1)/(r−1)|Circle: area πr², circumference 2πr|Sine rule: a/sin A = b/sin B|Cosine rule: a² = b² + c² − 2bc cos A",
+"Maths formulas":"Quadratic: x = {−b ± √(b² − 4ac)~2a}|AP: Tₙ = a + (n − 1)d; Sₙ = {n~2}[2a + (n − 1)d]|GP: Tₙ = ar^{n−1}; Sₙ = {a(rⁿ − 1)~r − 1}|Circle: area = πr², circumference = 2πr|Sine rule: {a~sin A} = {b~sin B}|Cosine rule: a² = b² + c² − 2bc cos A",
 "Physics formulas":"v = u + at|s = ut + ½at²|v² = u² + 2as|F = ma; W = Fs; P = W/t|KE = ½mv²; PE = mgh|V = IR; P = IV|v = fλ",
-"Chemistry formulas":"Moles = mass / molar mass|Concentration = moles / volume (dm³)|PV = nRT|pH = −log[H⁺]|Titration: CaVa/CbVb = na/nb",
-"Maths laws":"Indices: aᵐ × aⁿ = aᵐ⁺ⁿ; (aᵐ)ⁿ = aᵐⁿ|Logs: log MN = log M + log N; log Mᵖ = p log M",
+"Chemistry formulas":"Moles = {mass~molar mass}|Concentration = {moles~volume (dm³)}|PV = nRT|pH = −log₁₀[H^{+}]|Titration: {CₐVₐ~CbVb} = {nₐ~nb}",
+"Maths laws":"Indices: a^{m} × a^{n} = a^{m+n}; (a^{m})^{n} = a^{mn}|Logs: log MN = log M + log N; log M^{p} = p log M",
 "Physics laws":"Newton 1: a body keeps its state unless a resultant force acts.|Newton 2: force equals rate of change of momentum.|Newton 3: action and reaction are equal and opposite.|Ohm: current is proportional to voltage at constant temperature.|Hooke: extension is proportional to force within the elastic limit.",
 "Chemistry laws":"Boyle: pressure varies inversely with volume at constant temperature.|Charles: volume varies with kelvin temperature at constant pressure.|Faraday 1: mass deposited is proportional to charge passed.",
 "Economics laws":"Demand: higher price, lower quantity demanded, other things equal.|Supply: higher price, higher quantity supplied, other things equal.|Diminishing returns: adding one input to fixed inputs eventually yields less extra output."});
@@ -958,13 +961,14 @@ on("lcSyl",sTop);
 (function(){
 var list=["Use of English","Novel"].concat(SUBJECTS.slice(1)),pick=["Use of English"],cfg={},ch=0;
 var calcRe=/Math|Physics|Chemistry|Economics|Accounts/;
-function pool(n){var nv=PRACTICE.filter(function(q){return q.k==="n"&&(!ch||q.c===ch)});return n==="Novel"?nv:n==="Use of English"?PRACTICE.filter(function(q){return q.k==="e"}):((window.EXTRA||{})[n]||[])}
+function pool(n){var l=all(n),s=(cfg[n]||{}).s;return s?l.slice((s-1)*20,s*20):l}
+function all(n){var nv=PRACTICE.filter(function(q){return q.k==="n"&&(!ch||q.c===ch)});return n==="Novel"?nv:n==="Use of English"?PRACTICE.filter(function(q){return q.k==="e"}):((window.EXTRA||{})[n]||[])}
 function opts(a,v,f){return a.map(function(x){return '<option value="'+x+'"'+(x===v?' selected':'')+'>'+f(x)+'</option>'}).join("")}
 function draw(){
  $("sPick").innerHTML=list.map(function(n){return '<button class="chip" aria-pressed="'+(pick.indexOf(n)>=0)+'">'+n+'</button>'}).join("");
  each($("sPick").children,function(b){b.onclick=function(){var n=b.textContent,i=pick.indexOf(n);$("pErr").textContent="";if(i>=0)pick.splice(i,1);else if(pick.length<4)pick.push(n);else $("pErr").textContent="You can choose up to 4 subjects.";draw()}});
  $("sPanels").innerHTML=pick.map(function(n){var c=cfg[n]=cfg[n]||{q:20,m:20},has=pool(n).length;
-  return '<div class="sp" data-n="'+n+'"><b>'+n+'</b>'+(has?'<div><select data-k="q" aria-label="Questions">'+opts([10,20,30,40,50,60],c.q,function(x){return x+" questions"})+'</select><select data-k="m" aria-label="Time">'+opts([5,10,20,30,60,120],c.m,function(x){return x<60?x+" minutes":x/60+(x>60?" hours":" hour")})+'</select></div>':'<p class="muted">'+(FULL?"No questions yet. Coming soon.":"Questions are not available in the free preview.")+'</p>')+(n==="Novel"?'<select data-k="ch" aria-label="Chapter">'+$("pch").innerHTML+'</select>':'')+'</div>'}).join("");
+  return '<div class="sp" data-n="'+n+'"><b>'+n+'</b>'+(has?'<select data-k="s" aria-label="Question set"><option value="0">All questions, mixed</option>'+Array.apply(null,Array(Math.ceil(all(n).length/20))).map(function(x,i){return '<option value="'+(i+1)+'"'+(c.s===i+1?' selected':'')+'>Set '+(i+1)+'</option>'}).join("")+'</select><div><select data-k="q" aria-label="Questions">'+opts([10,20,30,40,50,60],c.q,function(x){return x+" questions"})+'</select><select data-k="m" aria-label="Time">'+opts([5,10,20,30,60,120],c.m,function(x){return x<60?x+" minutes":x/60+(x>60?" hours":" hour")})+'</select></div>':'<p class="muted">'+(FULL?"No questions yet. Coming soon.":"Questions are not available in the free preview.")+'</p>')+(n==="Novel"?'<select data-k="ch" aria-label="Chapter">'+$("pch").innerHTML+'</select>':'')+'</div>'}).join("");
  each($("sPanels").querySelectorAll("select"),function(s){var n=s.closest(".sp").dataset.n,k=s.dataset.k;if(k==="ch")s.value=ch;s.onchange=function(){if(k==="ch"){ch=+s.value;draw()}else cfg[n][k]=+s.value}});
 }
 $("pgo").onclick=function(){
@@ -1084,8 +1088,74 @@ drawCard();var s0=show;show=function(id){if(id==="home")drawCard();s0(id)};
 var b0=drawBadges;drawBadges=function(){b0();var d={},h=loadHist();try{d=JSON.parse(localStorage.getItem("zp_daily"))||{}}catch(e){}
 var v=Object.keys(d).map(function(k){return d[k]}).filter(function(x){return x.done}),pts=v.reduce(function(s,x){return s+x.score},0);
 $("badgeList").insertAdjacentHTML("beforeend",[["🚀","First Daily",v.length>0],["🎯","Daily Ace",v.some(function(x){return x.score===x.t.qs.length*2&&x.t.qs.length>1})],["🔥","7 Daily Challenges",v.length>=7],["⭐","100 Daily Points",pts>=100],["🗓️","Weekly Warrior",h.some(function(r){return r.k!=="p"})]].map(function(b){return '<button disabled style="opacity:'+(b[2]?1:.4)+'"><span>'+b[0]+'</span>'+b[1]+'</button>'}).join(""))};
-if(location.hash==="#zikreview"){REVIEW=true;CBT_OPEN=new Date(0);TEST_OPEN=new Date(0);TEST_CLOSE=new Date(3000,0,1);drawLock()}
 })();
 </script>
+<style>#home .hd{position:sticky;top:env(safe-area-inset-top,0);z-index:20;background:var(--bg);padding-bottom:6px}
+.xst{position:sticky;top:env(safe-area-inset-top,0);z-index:20;background:var(--bg);padding:6px 0}.fab{position:fixed!important;right:10px;top:55%;z-index:40;width:54px;height:54px;border-radius:50%!important;padding:0!important;display:flex;align-items:center;justify-content:center;background:var(--card);border:2px solid var(--pri)}.fab.hidden{display:none}
+#tabs svg,#drawer svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}#drawer svg{margin-right:12px}#tabs button{display:flex;flex-direction:column;align-items:center}</style>
+<script>
+(function(){
+function svg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'}
+var tab={home:"M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z",learn:"M3 8l9-4 9 4-9 4zM7 10v5c3 3 7 3 10 0v-5M21 8v6",practice:"M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3",weeks:"M9 4h6v3H9zM15 5h4v16H5V5h4M9 14l2 2 4-4",progress:"M4 19h16M5 15l5-5 4 3 5-7"};
+each($("tabs").querySelectorAll("button"),function(b){b.querySelector("span").outerHTML=svg(tab[b.dataset.tab])});
+var side={"Profile":"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0","Dashboard":"M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z","Feedback":"M4 5h16v11H9l-5 4z","Share":"M12 15V4M8 8l4-4 4 4M5 13v7h14v-7","Settings":"M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4","About":"M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.1"};
+each($("drawer").querySelectorAll("button"),function(b){var t=b.textContent.replace(/^\S+\s+/,"");if(/Badges/.test(t)){t="Share Zik Preps";b.onclick=function(){$("drawer").classList.add("hidden");$("shareApp").click()}}b.innerHTML=svg(side[t.split(" ")[0]]||side.About)+t});
+if($("subPrac"))$("subPrac").remove();
+function wrap(cls,els){var d=document.createElement("div");d.className=cls;els[0].parentNode.insertBefore(d,els[0]);els.forEach(function(e){d.appendChild(e)});return d}
+var app=document.querySelector("#home .app"),hero=document.querySelector("#home .hero");if(app.contains(hero))app.classList.add("x");else wrap("hd",[app,hero]);
+var q=$("quiz"),who=document.createElement("div");who.style.cssText="display:flex;gap:8px;align-items:center;justify-content:flex-end";
+var bar=wrap("xst",[q.querySelector(".top"),q.querySelector(".bar"),$("pTabs")]);bar.insertBefore(who,bar.firstChild);
+wrap("xst",[document.querySelector("#cbtExam .who"),document.querySelector("#cbtExam .xtop")]);
+var calc='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.1M12 12h.1M15.5 12h.1M8.5 16h.1M12 16h.1M15.5 16h.1"/></svg>';
+Array.prototype.forEach.call(q.children,function(b){if(b.textContent==="Calculator"){b.innerHTML=calc;b.classList.add("fab");b.classList.remove("primary");b.setAttribute("aria-label","Calculator")}});
+$("calcBtn").innerHTML=calc;$("calcBtn").classList.add("fab");
+var bg=begin;begin=function(n,s){bg(n,s);who.innerHTML=svg(side.Profile).replace("<svg",'<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"')+"<b>"+esc(n)+"</b>"};
+var sh=show;show=function(id){if(id==="cbt"){var p=null;try{p=localStorage.getItem("zp_prof")}catch(e){}if(p||window.zp){if(/^cbt(Login|Profile|Rules)$/.test(curScreen()))return sh("home");var P=p?JSON.parse(p):window.zp;$("course").value=P.c;Array.prototype.forEach.call(document.querySelectorAll(".sj"),function(e,i){e.value=P.s[i]});$("cbtNext").onclick();return}}sh(id)};
+["cbtLogin","cbtProfile","cbtRules"].forEach(function(id){var b=document.createElement("button");b.className="back";b.textContent="← Back";b.onclick=function(){clearExam();sh("home")};$(id).insertBefore(b,$(id).firstChild)});
+var t=$("goTrain");t.disabled=true;t.insertAdjacentHTML("beforeend","<small>🔒 Locked</small>");
+var c=$("goChal");c.disabled=false;var sm=c.querySelector("small");if(sm)sm.remove();c.onclick=function(){$("dcCard").querySelector("button").click()};
+var lr=$("learn"),old=lr.querySelector(":scope > button.primary");if(old){var f=document.createElement("button");f.innerHTML="<span>🧮</span>Formulas<br>&amp; Laws";f.onclick=old.onclick;lr.querySelector(".qa").appendChild(f);old.remove()}
+var list=$("formList"),laws=Array.prototype.slice.call(list.querySelectorAll("details"));list.innerHTML="";
+[["Sciences",["Mathematics","Physics","Chemistry","Biology","Agricultural Science"]],["Social sciences",["Economics","Principles of Accounts","Commerce","Geography"]]].forEach(function(g){list.insertAdjacentHTML("beforeend","<h3>"+g[0]+"</h3>");g[1].forEach(function(s){
+var d=document.createElement("details");d.className="card";d.innerHTML="<summary>"+s+"</summary>";
+Object.keys(FL).forEach(function(k){if(k.indexOf(s.slice(0,4))===0)d.insertAdjacentHTML("beforeend","<p><b>"+k+"</b><br>"+FL[k].split("|").join("<br>")+"</p>")});
+laws.forEach(function(l){var n=l.querySelector("summary").textContent,w=/Boyle|Charles/.test(n)?"Chemistry":/demand/.test(n)?"Economics":"Physics";if(w===s)d.appendChild(l)});
+if(d.children.length===1)d.insertAdjacentHTML("beforeend","<p class=\"muted\">Coming soon.</p>");list.appendChild(d)})});
+var V="Ample|more than enough|We have ample time.;Arduous|very hard|It was an arduous climb.;Astute|quick to judge well|An astute trader saves early.;Austere|strict and plain|He lived an austere life.;Banal|dull and common|The speech was banal.;Belligerent|ready to fight|The belligerent boy shouted.;Bleak|without hope|The future looked bleak.;Brevity|shortness|Brevity improves a letter.;Candid|honest and open|Give me your candid view.;Cautious|careful to avoid danger|Be cautious on the road.;Censure|strong criticism|The minister faced censure.;Chaos|complete disorder|The hall was in chaos.;Coerce|to force|Do not coerce him to vote.;Complacent|too satisfied|Winners must not be complacent.;Concise|short and clear|Write a concise summary.;Condemn|to criticise strongly|We condemn bullying.;Credible|believable|She is a credible witness.;Cursory|hasty|He gave it a cursory look.;Dearth|shortage|There is a dearth of teachers.;Defer|to postpone|They will defer the meeting.;Deride|to mock|Never deride a slow learner.;Deter|to discourage|Fines deter offenders.;Diligent|hardworking|A diligent pupil revises daily.;Dormant|inactive|The volcano is dormant.;Dubious|doubtful|His claim sounds dubious.;Eloquent|fluent in speech|She is an eloquent debater.;Eminent|famous and respected|An eminent professor spoke.;Enhance|to improve|Reading will enhance your English.;Ephemeral|short-lived|Fame can be ephemeral.;Exonerate|to clear of blame|The video will exonerate her.;Feasible|possible to do|The plan is feasible.;Frugal|careful with money|A frugal family wastes little.;Futile|useless|Their effort was futile.;Garrulous|too talkative|The garrulous man would not stop.;Genuine|real|This is a genuine certificate.;Gregarious|sociable|Ade is gregarious and friendly.;Hamper|to hinder|Rain may hamper the match.;Haughty|proud and scornful|Her haughty manner annoyed us.;Hostile|unfriendly|The crowd became hostile.;Impartial|fair to all|A judge must be impartial.;Imminent|about to happen|Rain is imminent.;Indigent|very poor|The fund helps indigent students.;Indolent|lazy|An indolent worker delays.;Inevitable|unavoidable|Change is inevitable.;Infamous|known for bad deeds|He is an infamous thief.;Innate|inborn|She has an innate gift.;Jubilant|very joyful|The jubilant fans sang.;Laudable|worthy of praise|That is a laudable aim.;Lethargic|sluggish|Heat made us lethargic.;Lucid|clear|He gave a lucid account.;Magnanimous|generous in spirit|Be magnanimous in victory.;Meticulous|very careful|She keeps meticulous notes.;Mitigate|to lessen|Trees mitigate flooding.;Mundane|ordinary|Washing is a mundane task.;Nefarious|wicked|Police exposed the nefarious plot.;Novice|beginner|A novice driver needs practice.;Obsolete|out of date|The typewriter is obsolete.;Obstinate|stubborn|The obstinate goat refused to move.;Opaque|not see-through|The glass is opaque.;Ostentatious|showy|They held an ostentatious party.;Parsimonious|stingy|The parsimonious man gave nothing.;Placid|calm|The lake is placid.;Plausible|seemingly true|That is a plausible excuse.;Pragmatic|practical|We need a pragmatic solution.;Prudent|wise|It is prudent to save.;Redundant|not needed|Remove the redundant word.;Reluctant|unwilling|He was reluctant to leave.;Resilient|quick to recover|Children are resilient.;Reticent|saying little|She is reticent about her past.;Scanty|very little|The harvest was scanty.;Sporadic|happening now and then|We heard sporadic shouts.;Tacit|understood, not said|He gave tacit approval.;Tedious|boring|Copying notes is tedious.;Timid|shy|The timid child hid.;Transient|temporary|Pain is often transient.;Trivial|unimportant|Do not fight over trivial things.;Ubiquitous|found everywhere|Phones are ubiquitous.;Vague|unclear|The answer was vague.;Verbose|wordy|His essay was verbose.;Vigilant|watchful|Stay vigilant at night.;Zealous|eager|A zealous volunteer arrived.;Adamant|refusing to change|He remained adamant.;Alleviate|to relieve|Water will alleviate thirst.;Amiable|friendly|She has an amiable nature.;Apt|suitable|That was an apt remark.;Audacious|daring|It was an audacious plan.;Cordial|warm and polite|We had a cordial meeting.;Docile|easy to control|The docile dog sat.;Ecstatic|very happy|Mum was ecstatic.;Fickle|always changing|Fickle friends soon leave.;Gullible|easily fooled|Gullible people trust scams.;Hinder|to obstruct|Noise can hinder study.;Incessant|non-stop|The incessant rain continued.;Lavish|very generous or costly|They gave a lavish feast.;Myriad|a great many|A myriad of stars shone.;Notable|remarkable|She made notable progress.;Prolific|producing much|He is a prolific writer.;Robust|strong|He is in robust health.;Serene|peaceful|The village is serene.;Succinct|brief and clear|Be succinct in your reply.;Thwart|to prevent|Guards thwart thieves.";V.split(";").forEach(function(x){var a=x.split("|"),w=W[a[0]];if(w&&!w[3]){w[0]=a[1];w[3]=a[2]}});
+var voc=$("lcVoc").onclick;$("lcVoc").onclick=function(){voc();var B=$("iB");B.innerHTML=B.innerHTML.replace(/(Example: )([^<]+)/g,function(m,p,s){Object.keys(W).forEach(function(k){s=s.replace(new RegExp("\\b("+k+")\\b","i"),"<b><i>$1</i></b>")});return p+s})};
+})();
+</script>
+<style>#tabs button.mid i{display:flex;align-items:center;justify-content:center;width:62px;height:62px;margin-top:-34px;border-radius:50%;background:linear-gradient(135deg,#ffdc6b,#d79a22);border:5px solid #f7f3ea;box-shadow:0 0 18px rgba(230,180,50,.55);color:#14412d}#tabs button.mid i svg{width:28px;height:28px}
+.cbare{background:none!important;border:0!important;box-shadow:none!important;padding:4px!important;width:auto!important}
+#drawer nav{background:linear-gradient(160deg,#245f43,#1b4a34)!important;color:#f4f1e6}#drawer button{color:#f4f1e6!important}
+.fr{display:inline-block;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}.fr span{display:block;padding:0 4px}.fr span+span{border-top:1.5px solid}
+#sylT{display:flex;gap:6px;margin-bottom:10px}#sylT button{flex:1;padding:10px 4px}</style>
+<script>
+(function(){
+var m=$("tabs").querySelector('[data-tab="practice"]');m.classList.add("mid");var v=m.querySelector("svg"),i=document.createElement("i");m.insertBefore(i,v);i.appendChild(v);
+var cb=Array.prototype.filter.call($("quiz").querySelectorAll("button"),function(b){return b.getAttribute("aria-label")==="Calculator"})[0];
+if(cb){cb.classList.remove("fab");cb.classList.add("cbare");$("quiz").querySelector(".top").insertBefore(cb,$("clock"));cb.style.margin="0"}
+$("calcBtn").classList.remove("fab");$("calcBtn").classList.add("cbare");
+var syl=$("lcSyl").onclick;$("lcSyl").onclick=function(){var real=info,data={};info=function(t,o){data=o};syl();info=real;info("JAMB syllabus",{});
+ var G={};Object.keys(data).forEach(function(k){var a=k.split(": "),g=a.shift();(G[g]=G[g]||[]).push([a.join(": "),data[k]])});
+ var B=$("iB");B.innerHTML='<div id="sylT"></div><div></div>';
+ Object.keys(G).forEach(function(g){var b=document.createElement("button");b.textContent=g;b.onclick=function(){each($("sylT").children,function(x){x.classList.toggle("primary",x===b)});B.lastChild.innerHTML=G[g].map(function(s){return '<details class="card"><summary>'+esc(s[0])+'</summary><ul><li>'+s[1].split("|").map(esc).join("</li><li>")+'</li></ul></details>'}).join("")};$("sylT").appendChild(b)});
+ if($("sylT").firstChild)$("sylT").firstChild.click()};
+var F={"1/2":"½","1/3":"⅓","2/3":"⅔","1/4":"¼","3/4":"¾"},re=/\{([^{}~]+)~([^{}~]+)\}|\b(\d+)\/(\d+)\b|\^\{([^}]+)\}|\^([−-]?\w+)|([⁺⁻])([¹²³]?)|sqrt(?=\()/g;
+function el(t,x){var e=document.createElement(t);e.textContent=x;return e}
+function frac(a,b){var e=el("span","");e.className="fr";e.appendChild(el("span",a));e.appendChild(el("span",b));return e}
+function fix(n){var s=n.nodeValue,p=n.parentNode;if(!p||!p.closest||!p.closest("#quiz .card,#cbtExam,#formList,#iB,.rev,#daily")||p.closest("script,style,option,select,.timer"))return;
+ re.lastIndex=0;if(!re.test(s))return;re.lastIndex=0;var f=document.createDocumentFragment(),l=0,x;
+ while((x=re.exec(s))){f.appendChild(document.createTextNode(s.slice(l,x.index)));l=re.lastIndex;
+  f.appendChild(x[1]?frac(x[1],x[2]):x[3]?(F[x[0]]?document.createTextNode(F[x[0]]):frac(x[3],x[4])):x[5]||x[6]?el("sup",x[5]||x[6]):x[7]?el("sup",(x[7]==="⁺"?"+":"−")+("¹²³".indexOf(x[8])+1||"")):document.createTextNode("√"))}
+ f.appendChild(document.createTextNode(s.slice(l)));p.replaceChild(f,n)}
+function scan(r){if(r.nodeType===3)return fix(r);var w=document.createTreeWalker(r,4),a=[],n;while((n=w.nextNode()))a.push(n);a.forEach(fix)}
+function backs(){each(document.querySelectorAll("section:not(.hidden)"),function(s){var seen=0;each(s.querySelectorAll(".back"),function(b){if(/Back/.test(b.textContent)&&b.offsetParent){if(seen++)b.style.display="none"}})})}
+new MutationObserver(function(ms){ms.forEach(function(m){each(m.addedNodes,scan);if(m.type==="characterData")fix(m.target)});backs()}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]});
+scan(document.body);
+})();
+</script>
+<style>#dcCard{margin-bottom:44px}</style>
+<script>(function(){var d=$("decBtn").onclick;$("decBtn").onclick=function(){var n=new Date();if(n<TEST_OPEN||n>=TEST_CLOSE){this.textContent="🔒 29 Dec";return}d.call(this)}})();</script>
 </body>
 </html>

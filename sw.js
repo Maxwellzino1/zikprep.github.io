@@ -1,6 +1,6 @@
 /* Zik Preps service worker. Online: students get the newest index.html.
    Offline: the saved copy opens. Change CACHE to clear old saved files. */
-const CACHE = "zikpreps-v3";
+const CACHE = "zikpreps-v4";
 const SCOPE = self.registration.scope;
 const INDEX = new URL("index.html", SCOPE).href;
 const ROOT = new URL("./", SCOPE).href;
@@ -83,5 +83,21 @@ self.addEventListener("fetch", function (event) {
       event.waitUntil(network.catch(function () {}));
       return hit;
     });
+  }));
+});
+
+// Notifications sent from Firebase Messaging
+self.addEventListener("push", function (event) {
+  var d = {};
+  try { d = event.data.json(); } catch (e) {}
+  var n = d.notification || d.data || {};
+  event.waitUntil(self.registration.showNotification(n.title || "Zik Preps", { body: n.body || "You have a new update." }));
+});
+
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+    var open = list.filter(function (c) { return c.url.indexOf(self.registration.scope) === 0; })[0];
+    return open ? open.focus() : self.clients.openWindow(self.registration.scope);
   }));
 });

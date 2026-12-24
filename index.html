@@ -175,7 +175,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
     <p><b>Free preview.</b> Enter your access code to unlock every note, question and test.</p>
     <button class="primary" id="goUnlock">Enter code</button>
   </div>
-  <p class="full hidden" id="fullNote">✓ Full access unlocked on this phone</p>
+  <p class="full hidden" id="fullNote">✓ Full access unlocked on this device</p>
   <h3>⚡ Quick Access</h3>
 <div class="qa">
 <button id="goPrac"><span>🧠</span>Practice<br>Centre</button>
@@ -208,7 +208,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
     <p class="hidden" id="offOk" style="color:var(--good);font-weight:700">✓ Ready to use offline on this phone.</p>
     <button class="primary hidden" id="instBtn" style="width:100%">Install now</button>
   </details>
-  <p class="foot">Zik Preps is an independent study tool. It is not affiliated with, or endorsed by, JAMB.<br>Zik Preps version 3.0</p>
+  <p class="foot">Zik Preps is an independent study tool. It is not affiliated with, or endorsed by, JAMB.<br>Zik Preps version 4.2</p>
 </section>
 
 <section id="subjects" class="hidden"><h2 style="margin-top:16px">Subjects Directory</h2><div id="subList"></div></section>
@@ -296,7 +296,7 @@ header.brand{display:none}body{background:var(--bg)}.wrap{padding-bottom:96px}
 
 <section id="weeks" class="hidden">
   <button class="back" data-back>← Back</button>
-  <div class="card"><h2>Weekly JAMB Test</h2><p class="muted" style="margin:0">A full JAMB-style test every Tuesday from 5 January: Use of English (60 questions, including the novel <i>Wounds to Wings</i>) plus your three subjects (40 each) in 2 hours. Novel chapters: Test 1 (1–2), Test 2 (3–4), Test 3 (5–6), Test 4 (7–8), Test 5 (9–11). Each test stays open for retakes.</p></div>
+  <div class="card"><h2>Weekly JAMB Test</h2><p class="muted" style="margin:0">A full JAMB-style test every Friday from 8 January: Use of English (60 questions, including the novel <i>Wounds to Wings</i>) plus your three subjects (40 each) in 2 hours. Novel chapters: Test 1 (1–2), Test 2 (3–4), Test 3 (5–6), Test 4 (7–8), Test 5 (9–11). Each test stays open for retakes.</p></div>
   <div class="card lock hidden" id="weekLock"><p>Weekly tests are part of full access.</p><button class="primary" id="weekUnlock">Enter code</button></div>
   <div class="review hidden" id="revBanner">REVIEW COPY: all tests are open for checking.</div>
   <div id="weekList"></div>
@@ -364,9 +364,9 @@ var BUNDLE={"s":"NCNFzcFHHr7mt7znHbZ9Lg==","v":"gfXKzzdx1lwls51Z","d":"dBwaj7mEb
 var REVIEW=false;
 var WHATSAPP="2348084921149", MINUTES=30;
 var WEEKS=[
- {n:"One",ch:"Chapters 1 and 2",open:new Date(2027,0,5)},{n:"Two",ch:"Chapters 3 and 4",open:new Date(2027,0,12)},
- {n:"Three",ch:"Chapters 5 and 6",open:new Date(2027,0,19)},{n:"Four",ch:"Chapters 7 and 8",open:new Date(2027,0,26)},
- {n:"Five",ch:"Chapters 9, 10 and 11",open:new Date(2027,1,2)}];
+ {n:"One",ch:"Chapters 1 and 2",open:new Date(2027,0,8)},{n:"Two",ch:"Chapters 3 and 4",open:new Date(2027,0,15)},
+ {n:"Three",ch:"Chapters 5 and 6",open:new Date(2027,0,22)},{n:"Four",ch:"Chapters 7 and 8",open:new Date(2027,0,29)},
+ {n:"Five",ch:"Chapters 9, 10 and 11",open:new Date(2027,1,5)}];
 var CH=FREE.ch, PASS=FREE.passages||{}, NV=FREE.novel, PRACTICE=FREE.practice, TESTS=null, FULL=false;
 var $=function(id){return document.getElementById(id)};
 var SCREENS=["info","home","unlock","revise","tips","progress","practice","weeks","testGate","quiz","result","subjects","badges","settings","updates","formulas","dec","cbt","cbtLogin","cbtProfile","cbtRules","cbtExam","cbtDone"];
@@ -940,7 +940,7 @@ var go0=$("examGo").onclick;$("examGo").onclick=function(){
   if(!FULL){openUnlock();return}
   var now=new Date();if(now<TEST_OPEN||now>=TEST_CLOSE){$("examMsg").textContent="This test is open on 29 December only.";return}
   var names=Array.prototype.map.call($("mySubs").children,function(d){return d.textContent});
-  X={tab:0,min:120,end:Date.now()+72e5,subs:names.map(function(n,i){var q=(i?(BANK[n]?BANK[n].split("\n").map(function(l){var a=l.split("|");return {q:a[0],o:a.slice(1),a:0,t:n}}):[]):pick60()).map(shuffleOpts);return {n:n,qs:q,ans:q.map(function(){return -1}),cur:0}})};
+  X={tab:0,min:120,end:Date.now()+72e5,subs:names.map(function(n,i){var q=(i?(BANK[n]?BANK[n].split("\n").map(function(l){var a=l.split("|");return {q:a[0],o:a.slice(1),a:0,t:n}}):((window.EXTRA||{})[n]||[]).slice(0,40)):pick60()).map(shuffleOpts);return {n:n,qs:q,ans:q.map(function(){return -1}),cur:0}})};
   $("calcBtn").classList.toggle("hidden",!names.some(function(n){return /Math|Physics|Chemistry|Economics|Accounts/.test(n)}));
   $("xFace").innerHTML=$("face").innerHTML;$("xReg").textContent=$("myReg").textContent;show("cbtExam");xDraw();xTick();clearInterval(xTimer);xTimer=setInterval(xTick,500);
 };
@@ -1025,7 +1025,7 @@ $("goCbt").onclick=function(){go();if(curScreen()==="cbt")toReg()};
 $("decBtn").onclick=function(){dec();toReg()};
 var pg=$("profGo").onclick;$("profGo").onclick=function(){if(h2dec())$("examGo").onclick();else pg()};
 function h2dec(){return $("cbt").querySelector("h2").textContent==="December Mega Mock"}
-var items=[["👤","Profile",view],["🏠","Dashboard",function(){show("home")}],["💬","Feedback & Support",function(){window.open("https://wa.me/"+WHATSAPP)}],["🏅","Achievement Badges",function(){drawBadges();show("badges")}],["⚙️","Settings",function(){$("myName").value=myName();show("settings")}],["ℹ️","About Zik Preps",function(){info("About Zik Preps",{"Zik Preps":"A pocket prep tool for JAMB English and the novel|Independent: not affiliated with JAMB"})}]];
+var items=[["👤","Profile",view],["🏠","Dashboard",function(){show("home")}],["💬","Feedback & Support",function(){window.open("https://wa.me/"+WHATSAPP)}],["🏅","Achievement Badges",function(){drawBadges();show("badges")}],["⚙️","Settings",function(){$("myName").value=myName();show("settings")}],["ℹ️","About Zik Preps",function(){info("About Zik Preps",{"Zik Preps":"Zik Preps helps you prepare for JAMB in Use of English, the novel and your other subjects through lessons, practice and other amazing features|Independent: not affiliated with JAMB"})}]];
 var N=$("drawer").firstChild;items.forEach(function(x){var b=document.createElement("button");b.textContent=x[0]+"  "+x[1];b.onclick=function(){$("drawer").classList.add("hidden");x[2]()};N.appendChild(b)});
 on("menu",function(){$("drawer").classList.remove("hidden")});$("drawer").onclick=function(e){if(e.target===this)this.classList.add("hidden")};
 var T=$("tabs").firstElementChild;T.innerHTML=[["home","🏠","Home"],["learn","📚","Learn"],["practice","🧠","Practice"],["weeks","🗓️","Tests"],["progress","📈","Progress"]].map(function(x){return '<button data-tab="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
@@ -1164,12 +1164,95 @@ scan(document.body);
 var dec=$("decBtn").onclick,w=$("weeks"),card=w.querySelector(".card"),pick=document.createElement("div");pick.id="testPick";
 pick.innerHTML='<button class="primary">Weekly Test</button><button>Dec Mega Test</button>';w.insertBefore(pick,card);
 pick.children[1].onclick=function(){dec.call(this)};
-card.querySelector("p").innerHTML="Every Tuesday: the novel, English and your three subjects. 180 questions, 2 hours.";
+card.querySelector("p").innerHTML="Every Friday: the novel, English and your three subjects. 180 questions, 2 hours.";
 $("decBtn").onclick=function(){drawWeeks();show("weeks")};
 var dw=drawWeeks,tag=["Kick-off","Level up","Halfway heat","Power round","Final lap"],ch=["1–2","3–4","5–6","7–8","9–11"];
 drawWeeks=function(){pick.children[1].textContent="Dec Mega Test";dw();var i=0;var n=document.createTreeWalker(w,4),t;while((t=n.nextNode()))if(/4 subjects · 2 hours|Chapters .*opens/.test(t.nodeValue)&&i<5){var o=t.nodeValue.split("· opens")[1];t.nodeValue=tag[i]+": Novel Ch. "+ch[i]+" + your JAMB subjects"+(o?" · opens"+o:"");i++}};
 var b=document.createElement("button");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a6 6 0 100-12 6 6 0 000 12zM9 14l-2 7 5-3 5 3-2-7"/></svg>Achievement Badges';
 b.onclick=function(){$("drawer").classList.add("hidden");drawBadges();show("badges")};var N=$("drawer").firstChild;N.insertBefore(b,N.children[3]);
+})();
+</script>
+
+<style>:root{--bg:#edf0e7;--card:#fbfaf3}
+html.dk{--bg:#18201b;--card:#222c25;--ink:#e8e6da;--muted:#aeb6a8;--line:#3a473d;--pri:#4f9a70;--soft:#2a392f;--brown:#c49a72;--badsoft:#47302d;--good:#7cc47f;--bad:#ef8b82;color-scheme:dark}
+html.dk body,html.dk input,html.dk select,html.dk button:not(.primary):not(#tabs *):not(.dec *){color:var(--ink)}html.dk input,html.dk select,html.dk button:not(.primary):not(#tabs *):not(.dec *),html.dk .card,html.dk .cd,html.dk .app,html.dk #xDots button:not(.ansd){background:var(--card)!important;border-color:var(--line)!important}
+html.dk .dec button{background:#ffd95a!important;color:#2b2218}html.dk .c3 .ic{background:var(--soft)}html.dk mark{color:#2b2218}html.dk .inst,html.dk .quote{background:var(--soft)!important}
+#home .hero{padding:18px 18px}#home .hero h2{font-size:1.35rem}#home .hero p{font-size:.95rem}#home .hero svg{width:88px;height:72px}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}.pop .card{width:100%;max-width:340px}.pop input{width:100%;margin:6px 0}
+#pod{display:flex;gap:8px;align-items:flex-end;text-align:center}#pod div{flex:1;background:var(--soft);border-radius:12px 12px 0 0;padding:8px 4px;overflow-wrap:anywhere}#pod .p1{min-height:150px}#pod .p2{min-height:125px}#pod .p3{min-height:108px}#pod b{display:block;font-size:2rem}
+.lbr{display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}.lbr span:last-child{margin-left:auto}.mine{outline:2px solid var(--gold);background:var(--soft)!important}</style>
+<script>
+(function(){
+var CFG={apiKey:"AIzaSyDOCfAHYi6BzVIxVxp5T-XYkrT9occ11n4",authDomain:"zik-preps-apps.firebaseapp.com",projectId:"zik-preps-apps",storageBucket:"zik-preps-apps.firebasestorage.app",messagingSenderId:"317886926368",appId:"1:317886926368:web:f7bde65ff1cf6431dc3645"};
+var URL0="https://www.gstatic.com/firebasejs/13.5.1/firebase-",mods,stop=null,busy=false;
+function load(){return mods||(mods=Promise.all(["app","auth","firestore"].map(function(n){return import(URL0+n+".js")})).then(function(m){return {A:m[0],U:m[1],F:m[2]}}).catch(function(e){mods=null;throw e}))}
+function app(M,n){var a=M.A.getApps().filter(function(x){return x.name===n})[0];return a||M.A.initializeApp(CFG,n)}
+function student(){return load().then(function(M){var a=app(M,"[DEFAULT]"),au=M.U.getAuth(a);return au.authStateReady().then(function(){return au.currentUser||M.U.signInAnonymously(au).then(function(c){return c.user})}).then(function(u){return {M:M,db:M.F.getFirestore(a),uid:u.uid}})})}
+var REL=new Date("2026-12-30T08:00:00+01:00"),me="";if(location.hash==="#admin"){try{localStorage.setItem("zp_admin","1")}catch(e){}}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function tid(){return REVIEW?"preview":"dec2026"}
+function q(){try{return JSON.parse(ls("zp_send"))}catch(e){return null}}
+function sq(x){ls("zp_send",JSON.stringify(x))}
+function flush(){var x=q();if(!x||busy||!navigator.onLine||(x.sent&&x.pub))return;busy=true;
+ student().then(function(s){var F=s.M.F,id=x.test+"_"+s.uid,p=Promise.resolve();
+  if(!x.sent)p=F.setDoc(F.doc(s.db,"results",id),{test:x.test,name:(x.name+" ("+x.nick+")").slice(0,40),course:x.course,score:x.score,lines:x.lines,at:F.serverTimestamp()}).then(function(){x.sent=true;sq(x)});
+  return p.then(function(){return F.setDoc(F.doc(s.db,"board",id),{test:x.test,name:x.nick,score:x.score,at:F.serverTimestamp()}).then(function(){x.pub=true;sq(x)})})
+ }).catch(function(e){console.warn("Result not sent yet",e.code||e.message)}).then(function(){busy=false})}
+var sr=setRes;setRes=function(r){var dec=DEC&&r&&r.done===false;if(dec&&!REVIEW)r.due=Math.max(Date.now(),+REL);sr(r);if(dec){var old=q();if(old&&old.test===tid()&&!REVIEW)return;var p={};try{p=JSON.parse(ls("zp_prof"))||{}}catch(e){}
+ sq({test:tid(),name:myName()||"Student",nick:(ls("zp_nick")||"Student").slice(0,20),course:p.c||"",score:parseInt(r.score,10)||0,lines:[].concat(r.line||[]).join(" · ").slice(0,200)});setTimeout(flush,500)}};
+window.addEventListener("online",flush);setInterval(flush,30000);setTimeout(flush,3000);
+function overlay(html){var o=document.createElement("div");o.className="pop";o.innerHTML='<div class="card">'+html+'</div>';document.body.appendChild(o);return o}
+function askName(force){if(document.querySelector(".pop")||!ls("zp_prof")||(ls("zp_nick")&&!force))return;
+ var o=overlay('<h3>Your names</h3><label>Real name (only you and the admin see it)</label><input id="rn" maxlength="30"><label>Nickname (everyone sees it)</label><input id="nn" maxlength="20"><p class="errmsg" id="ne"></p><button class="primary">Save</button>');
+ $("rn").value=myName();$("nn").value=ls("zp_nick")||"";o.querySelector("button").onclick=function(){var r=$("rn").value.trim(),n=$("nn").value.trim();if(!r||!n){$("ne").textContent="Please fill in both.";return}ls("zp_name",r);ls("zp_nick",n);o.remove();show("home")}}
+var sh=show;show=function(id){sh(id);if(id==="home"||id==="profile")askName()};setTimeout(askName,300);
+var sec=document.createElement("section");sec.id="board";sec.className="hidden";sec.innerHTML='<button class="back">← Back</button><h2>Leaderboard</h2><p class="muted" id="bMsg"></p><div id="bList"></div><button id="nick">Change nickname</button><div class="card hidden" id="adm"><h3>Admin</h3><input id="aE" type="email" placeholder="Email"><input id="aP" type="password" placeholder="Password"><button id="aGo" class="primary">View all results</button><div id="aList"></div></div>';
+$("info").parentNode.insertBefore(sec,$("info"));SCREENS.push("board");
+var live=null;sec.querySelector(".back").onclick=function(){if(live)live();if(stop)stop();live=stop=null;$("aList").textContent="";show("home")};
+$("nick").onclick=function(){askName(true)};
+function list(snap){var a=[];snap.forEach(function(d){var x=d.data();x.id=d.id;a.push(x)});return a.sort(function(x,y){return y.score-x.score})}
+function draw(a){var B=$("bList");if(!a.length){B.innerHTML='<p class="card">No scores yet.</p>';return}var mine=tid()+"_"+me,pos=0;a.forEach(function(r,i){if(r.id===mine)pos=i+1});
+ function pod(i){var r=a[i];return r?'<div class="p'+(i+1)+(r.id===mine?' mine':'')+'"><b>'+["🥇","🥈","🥉"][i]+'</b>'+["1st","2nd","3rd"][i]+'<br>'+esc(String(r.name))+'<br><strong>'+(+r.score)+'</strong></div>':'<div class="p'+(i+1)+'">—</div>'}
+ B.innerHTML='<div id="pod">'+pod(1)+pod(0)+pod(2)+'</div>'+a.slice(3).map(function(r,i){return '<div class="lbr'+(r.id===mine?' mine':'')+'"><span>'+(i+4)+'</span><span>'+esc(String(r.name))+'</span><span>'+(+r.score)+'/400</span></div>'}).join("")+(pos?'<p class="card"><b>Your position: #'+pos+'</b></p>':'')}
+function open(){show("board");flush();$("adm").classList.toggle("hidden",!ls("zp_admin")&&location.hash!=="#admin");var B=$("bList");
+ if(!REVIEW&&Date.now()<REL){$("bMsg").textContent="Dec Mega Test results and leaderboard open on 30 December at 8:00 am.";B.textContent="";return}
+ $("bMsg").textContent="Dec Mega Test · scores out of 400";B.textContent="Loading…";
+ var fail=function(){B.textContent="Can’t load the leaderboard. Check your internet and try again."};
+ student().then(function(s){me=s.uid;var F=s.M.F;if(live)live();live=F.onSnapshot(F.query(F.collection(s.db,"board"),F.where("test","==",tid())),function(n){draw(list(n))},fail)}).catch(fail)}
+function watch(M,a){var F=M.F,out=$("aList");ls("zp_admin","1");if(stop)stop();stop=F.onSnapshot(F.query(F.collection(F.getFirestore(a),"results"),F.where("test","==",tid())),function(n){out.innerHTML="<p><b>"+n.size+" submitted</b></p>"+list(n).map(function(r,i){return "<p><b>"+(i+1)+". "+esc(String(r.name))+"</b> — "+(+r.score)+"/400<br><small>"+esc(String(r.course))+" · "+esc(String(r.lines))+"</small></p>"}).join("")},function(){out.textContent="This account is not allowed to see results."})}
+$("aGo").onclick=function(){$("aList").textContent="Signing in…";load().then(function(M){var a=app(M,"admin"),au=M.U.getAuth(a);return au.authStateReady().then(function(){return au.currentUser&&!$("aP").value?0:M.U.signInWithEmailAndPassword(au,$("aE").value.trim(),$("aP").value)}).then(function(){$("aP").value="";watch(M,a)})}).catch(function(){$("aList").textContent="Sign-in failed. Check your details and internet."})};
+var pIcon='<svg width="34" height="34" viewBox="0 0 32 32"><rect x="1" y="16" width="10" height="14" fill="#b9c0c7"/><rect x="11" y="9" width="10" height="21" fill="#e0b23c"/><rect x="21" y="20" width="10" height="10" fill="#c98a55"/><g font-size="8" font-weight="700" text-anchor="middle" fill="#2b2218"><text x="6" y="26">2</text><text x="16" y="21">1</text><text x="26" y="28">3</text></g><path d="M16 1l1.5 3 3.3.4-2.4 2.2.7 3.200-3.100-1.600-3.100 1.6.7-3.200-2.400-2.200 3.300-.4z" fill="#e0b23c"/></svg>';
+var qa=$("goForm").parentNode,t=document.createElement("button");t.innerHTML="<span>"+pIcon+"</span>Leader<br>board";t.onclick=open;qa.appendChild(t);
+$("lcSyl").parentNode.appendChild($("goTrain"));
+var D=$("drawer").firstChild;function item(n,f){var b=document.createElement("button");b.textContent=n;b.onclick=function(){$("drawer").classList.add("hidden");f()};D.appendChild(b);return b}
+item("🕘  Result History",function(){drawProgress();show("progress")});
+item("❓  FAQ",function(){info("FAQ",{"When are Dec test results out?":"30 December at 8:00 am","Does the app work offline?":"Yes. The leaderboard and sending scores need internet","When is the weekly test?":"Fridays from 8 January","Who sees my real name?":"Only you and the admin","Is usage measured?":"Yes. Google Analytics counts visits so we can improve the app"})});
+var th=item("",function(){ls("zp_dark",ls("zp_dark")==="1"?"0":"1");theme()});function theme(){var d=ls("zp_dark")==="1";document.documentElement.classList.toggle("dk",d);th.textContent=d?"☀️  Light mode":"🌙  Dark mode"}theme();
+var n=new Date(),md=n.getMonth()+"-"+n.getDate(),msg={"11-25":["Merry Christmas! 🎄","Enjoy the season, and keep your JAMB dream alive."],"0-1":["Happy New Year! 🎉","A new year, a new score to aim for. You can do it!"]}[md];
+if(msg&&ls("zp_greet")!==md){var o=overlay("<h2>"+msg[0]+"</h2><p>"+msg[1]+"</p><button class='primary'>Thank you</button>");o.style.zIndex=90;o.querySelector("button").onclick=function(){ls("zp_greet",md);o.remove();askName()}}
+[8,15,22,29,36].some(function(d){var diff=new Date(2027,0,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()),days=Math.round(diff/864e5);if(days<0||days>2)return false;var c=document.createElement("p");c.className="card";c.textContent="⏰ Weekly test "+(days===0?"is today!":days===1?"is tomorrow.":"is in 2 days.");$("dcCard").parentNode.insertBefore(c,$("dcCard"));return true});
+$("cbtDone").insertAdjacentHTML("beforeend",'<p class="muted">Dec Mega Test results come out on 30 December at 8:00 am.</p>');
+$("cbtProfile").insertAdjacentHTML("beforeend",'<p class="muted">December test: your details and score go to the Zik Preps admin. Your nickname and score appear on the leaderboard.</p>');
+})();
+</script>
+<script>
+(function(){
+var CFG={apiKey:"AIzaSyDOCfAHYi6BzVIxVxp5T-XYkrT9occ11n4",authDomain:"zik-preps-apps.firebaseapp.com",projectId:"zik-preps-apps",storageBucket:"zik-preps-apps.firebasestorage.app",messagingSenderId:"317886926368",appId:"1:317886926368:web:f7bde65ff1cf6431dc3645",measurementId:"G-0NE6JWRTWW"};
+var KEY="BGOwhmhPxgZSJlBSfOc3sLm4SNDFOWM0zTGxx8UXaFqdd0-q5LZ71sqAX6SQ7GEyDjvrS1V-aFq7jBUvpt4ZsRs",U="https://www.gstatic.com/firebasejs/13.5.1/firebase-",token="";
+if(location.protocol.indexOf("http")!==0||!("serviceWorker" in navigator))return;
+function app(A){return A.getApps().filter(function(x){return x.name==="[DEFAULT]"})[0]||A.initializeApp(CFG)}
+function analytics(){Promise.all([import(U+"app.js"),import(U+"analytics.js")]).then(function(m){return m[1].isSupported().then(function(ok){if(ok)m[1].getAnalytics(app(m[0]))})}).catch(function(){})}
+function register(){return Promise.all([import(U+"app.js"),import(U+"messaging.js"),navigator.serviceWorker.ready]).then(function(m){var M=m[1],a=app(m[0]),o={vapidKey:KEY,serviceWorkerRegistration:m[2]},g=M.getMessaging(a);
+if(M.register){M.onRegistered(g,function(id){token=id;show_()});return M.register(g,o)}
+return M.getToken(g,o).then(function(){return import(U+"installations.js")}).then(function(I){return I.getId(I.getInstallations(a))}).then(function(id){token=id;show_()})})}
+function show_(){var adm=$("adm");if(!adm||!token||$("tok"))return;adm.insertAdjacentHTML("beforeend",'<label>This device’s Installation ID (for test messages)</label><input id="tok" readonly><button id="tokC">Copy ID</button>');$("tok").value=token;$("tokC").onclick=function(){$("tok").select();if(navigator.clipboard)navigator.clipboard.writeText(token)}}
+if(navigator.onLine)setTimeout(analytics,2000);
+if(!("Notification" in window)||!("PushManager" in window))return;
+if(Notification.permission==="granted")register().catch(function(e){console.warn(e.message)});
+else if(Notification.permission==="default"){
+ var c=document.createElement("div");c.className="card";c.innerHTML='<b>🔔 Get test reminders and results alerts</b><p class="muted">Tap below, then choose Allow.</p><button class="primary">Turn on notifications</button>';
+ $("dcCard").parentNode.insertBefore(c,$("dcCard"));
+ c.querySelector("button").onclick=function(){Notification.requestPermission().then(function(p){if(p!=="granted"){c.remove();return}return register().then(function(){c.remove()})}).catch(function(){c.querySelector("p").textContent="Couldn’t turn it on. Check your internet and try again."})}}
 })();
 </script>
 </body>
